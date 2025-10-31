@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interactive Fixed Navigation (Inner CSS + JS)</title>
+    <!-- Internal (inner) CSS -->
+    <style>
+        :root {
+            --nav-height: 64px;
+            --bg: rgba(255, 255, 255, 0.92);
+            --bg-scrolled: rgba(10, 24, 37, 0.96);
+            --text: #07122a;
+            --text-light: #ffffff;
+            --accent: #0066ff;
+            --accent-contrast: #ffffff;
+            --transition-fast: 200ms ease;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: Inter, system-ui, Segoe UI, Roboto, 'Helvetica Neue', Arial
+        }
+
+        body {
+            line-height: 1.5;
+            color: var(--text)
+        }
+
+        /* Fixed navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            background: var(--bg);
+            backdrop-filter: blur(6px);
+            transition: background var(--transition-fast), box-shadow var(--transition-fast), color var(--transition-fast), transform 300ms ease;
+            z-index: 9999;
+        }
+
+        /* nav when page is scrolled */
+        .nav.scrolled {
+            background: var(--bg-scrolled);
+            box-shadow: 0 6px 18px rgba(2, 8, 23, 0.45);
+            transform: translateY(0);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .brand .logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), #00d4ff);
+            display: inline-block
+        }
+
+        .brand .name {
+            font-weight: 600
+        }
+
+        /* Menu */
+        .menu {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+            margin: 0;
+            padding: 0
+        }
+
+        .menu li {
+            height: var(--nav-height);
+            display: flex;
+            align-items: center
+        }
+
+        .menu a {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 180ms ease, color 180ms ease, transform 120ms ease;
+            color: var(--text);
+        }
+
+        /* Hover effect (pure CSS) - changes style when hovering */
+        .menu a:hover {
+            background: rgba(0, 102, 255, 0.12);
+            color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 102, 255, 0.12);
+        }
+
+        /* Active item styling */
+        .menu a.active {
+            background: linear-gradient(90deg, var(--accent), #00a3ff);
+            color: var(--accent-contrast);
+            box-shadow: 0 8px 18px rgba(0, 102, 255, 0.22);
+        }
+
+        /* When nav has scrolled state, make text light for contrast */
+        .nav.scrolled .menu a {
+            color: var(--text-light)
+        }
+
+        .nav.scrolled .brand .name {
+            color: var(--text-light)
+        }
+
+        /* Small-screen responsive */
+        @media (max-width:720px) {
+            .menu {
+                gap: 4px
+            }
+
+            .menu a {
+                padding: 8px 10px;
+                font-size: 14px
+            }
+        }
+
+        /* Page content for demo */
+        main {
+            padding-top: calc(var(--nav-height) + 24px)
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 56px 20px;
+            border-bottom: 1px dashed rgba(0, 0, 0, 0.04)
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(20px, 4vw, 28px)
+        }
+
+        p {
+            margin: 0 0 12px;
+            color: rgba(0, 0, 0, 0.7)
+        }
+
+        /* subtle utility */
+        .muted {
+            color: rgba(0, 0, 0, 0.5);
+            font-size: 14px
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Fixed Navigation -->
+    <header class="nav" id="siteNav" role="banner">
+        <div class="brand">
+            <span class="logo" aria-hidden="true"></span>
+            <span class="name">Venkatesh • Java</span>
+        </div>
+
+        <nav aria-label="Main Navigation">
+            <ul class="menu" id="menuList">
+                <li><a href="#home" data-target="home" class="active">Home</a></li>
+                <li><a href="#about" data-target="about">About</a></li>
+                <li><a href="#topics" data-target="topics">Topics</a></li>
+                <li><a href="#practice" data-target="practice">Practice</a></li>
+                <li><a href="#contact" data-target="contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home">
+            <div class="container">
+                <h1>Interactive Fixed Navigation</h1>
+                <p class="muted">This demo uses <strong>internal CSS</strong> (inner CSS) and simple JavaScript to
+                    change the navigation style on scroll and hover. The nav is fixed and visible across pages.</p>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="container">
+                <h1>About</h1>
+                <p>Explain your project, skills, or whatever. The navigation highlights the active section and the nav
+                    background changes after scrolling.</p>
+            </div>
+        </section>
+
+        <section id="topics">
+            <div class="container">
+                <h1>Topics</h1>
+                <p>List of Java topics, interview Q&A, and resources. Use this area to navigate quickly through one-hour
+                    study sessions.</p>
+            </div>
+        </section>
+
+        <section id="practice">
+            <div class="container">
+                <h1>Practice</h1>
+                <p>Place your coding problems and sample solutions here. The menu will keep the active item highlighted
+                    while you scroll.</p>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="container">
+                <h1>Contact</h1>
+                <p>Contact details and links to LinkedIn, GitHub, etc.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Internal JavaScript -->
+    <script>
+        (function () {
+            const nav = document.getElementById('siteNav');
+            const menuLinks = document.querySelectorAll('#menuList a');
+            const sections = Array.from(document.querySelectorAll('main section'));
+
+            // Smooth scroll for anchors
+            menuLinks.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const id = this.getAttribute('href').slice(1);
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    // Close any mobile menus here if implemented
+                    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    setActiveLink(this);
+                });
+            });
+
+            // Add or remove scrolled class based on page scroll
+            function onScroll() {
+                const scrolled = window.scrollY > 50; // threshold
+                nav.classList.toggle('scrolled', scrolled);
+
+                // update active link based on viewport
+                const fromTop = window.scrollY + (nav.offsetHeight + 10);
+                let current = sections[0];
+                for (const section of sections) {
+                    if (section.offsetTop <= fromTop) current = section;
+                }
+                const id = current.id;
+                const activeLink = document.querySelector('#menuList a.active');
+                const newActive = document.querySelector(`#menuList a[href="#${id}"]`);
+                if (newActive && activeLink !== newActive) {
+                    if (activeLink) activeLink.classList.remove('active');
+                    newActive.classList.add('active');
+                }
+            }
+
+            function setActiveLink(link) {
+                menuLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+            }
+
+            // initial run and event
+            onScroll();
+            window.addEventListener('scroll', onScroll, { passive: true });
+
+            // keyboard accessibility: arrow navigation between menu items
+            document.addEventListener('keydown', (e) => {
+                const active = document.querySelector('#menuList a.active');
+                if (!active) return;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const next = active.parentElement.nextElementSibling?.querySelector('a');
+                    if (next) { next.focus(); next.click(); }
+                }
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const prev = active.parentElement.previousElementSibling?.querySelector('a');
+                    if (prev) { prev.focus(); prev.click(); }
+                }
+            });
+
+            // Optional: change nav text color on hover of menu item (demonstration)
+            menuLinks.forEach(link => {
+                link.addEventListener('mouseenter', () => {
+                    // when nav is scrolled make hovered item contrast more
+                    if (nav.classList.contains('scrolled')) {
+                        link.style.color = getComputedStyle(document.documentElement).getPropertyValue('--accent-contrast') || '#fff';
+                    }
+                });
+                link.addEventListener('mouseleave', () => {
+                    link.style.color = '';
+                });
+            });
+
+        })();
+    </script>
+</body>
+
+</html>
